@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Temperature Converter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f5f5f5;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+      padding: 30px 28px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 24px;
+      color: #222;
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      outline: none;
+      margin-bottom: 4px;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #888;
+    }
+
+    input[type="number"].error-border {
+      border-color: #999;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-text.visible {
+      display: block;
+    }
+
+    .unit-group {
+      margin-bottom: 18px;
+    }
+
+    .unit-group label {
+      margin-bottom: 8px;
+    }
+
+    .radio-options {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .radio-options label {
+      font-size: 14px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      background-color: #333;
+      color: #fff;
+      font-size: 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    .result-box {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 16px;
+      background: #fafafa;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-box p {
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    .result-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .result-box span {
+      font-weight: bold;
+      color: #222;
+    }
+
+    .result-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <h2>Temperature Converter</h2>
+
+  <label for="tempInput">Enter Temperature</label>
+  <input type="number" id="tempInput" placeholder="e.g. 100" step="any" oninput="clearErr()" onkeydown="if(event.key==='Enter') doConvert()" />
+  <div class="error-text" id="errMsg">Please enter a valid number.</div>
+
+  <div class="unit-group">
+    <label>Select Unit</label>
+    <div class="radio-options">
+      <label><input type="radio" name="unit" value="celsius" checked /> Celsius (°C)</label>
+      <label><input type="radio" name="unit" value="fahrenheit" /> Fahrenheit (°F)</label>
+      <label><input type="radio" name="unit" value="kelvin" /> Kelvin (K)</label>
+    </div>
+  </div>
+
+  <button onclick="doConvert()">Convert</button>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-title">Converted Values</div>
+    <p id="r-celsius">Celsius: —</p>
+    <p id="r-fahrenheit">Fahrenheit: —</p>
+    <p id="r-kelvin">Kelvin: —</p>
+  </div>
+
+</div>
+
+<script>
+  function clearErr() {
+    document.getElementById('errMsg').classList.remove('visible');
+    document.getElementById('tempInput').classList.remove('error-border');
+  }
+
+  function round2(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function doConvert() {
+    var raw = document.getElementById('tempInput').value.trim();
+
+    if (raw === '' || isNaN(parseFloat(raw))) {
+      document.getElementById('errMsg').classList.add('visible');
+      document.getElementById('tempInput').classList.add('error-border');
+      document.getElementById('resultBox').classList.remove('visible');
+      return;
+    }
+
+    clearErr();
+
+    var val = parseFloat(raw);
+    var unit = document.querySelector('input[name="unit"]:checked').value;
+    var c, f, k;
+
+    if (unit === 'celsius') {
+      c = val;
+      f = val * 9 / 5 + 32;
+      k = val + 273.15;
+    } else if (unit === 'fahrenheit') {
+      c = (val - 32) * 5 / 9;
+      f = val;
+      k = c + 273.15;
+    } else {
+      c = val - 273.15;
+      f = c * 9 / 5 + 32;
+      k = val;
+    }
+
+    document.getElementById('r-celsius').innerHTML = 'Celsius: <span>' + round2(c) + ' \u00b0C</span>';
+    document.getElementById('r-fahrenheit').innerHTML = 'Fahrenheit: <span>' + round2(f) + ' \u00b0F</span>';
+    document.getElementById('r-kelvin').innerHTML = 'Kelvin: <span>' + round2(k) + ' K</span>';
+
+    document.getElementById('resultBox').classList.add('visible');
+  }
+</script>
+
+</body>
+</html>
